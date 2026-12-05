@@ -1,7 +1,7 @@
 ## 本流程为利用GreeningLab_database进行宏基因组短读长数据的代谢标记蛋白分析
 # 1.激活包含DIAMOND的conda环境 (本次diamond版本号为v2.2.9)
 conda activate hyddb 
-# 2.提前下载好GreeningLab_database (本人将2020和2024数据库合并为了greening_markers.faa/.tsv)，并准备好样品metadata (本人分别保存在了1_short_read_MMG/database和metadata文件夹下)
+# 2.提前下载好GreeningLab_database (本人将2020和2024数据库合并为了greening_markers.faa/.tsv(共63个metabolic marker protein))，并准备好样品metadata (本人分别保存在了1_short_read_MMG/database和metadata文件夹下)
 # 3.进入工作目录
 cd /data/h007/project/1_MAG_desert/analysis/15_Chris_Greening_analysis/1_short_read_MMG
 # 4.建立DIAMOND数据库
