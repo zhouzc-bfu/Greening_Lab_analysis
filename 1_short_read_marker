@@ -1,1 +1,54 @@
+## 本流程为利用GreeningLab_database进行宏基因组短读长数据的代谢标记蛋白分析
+# 1.激活包含DIAMOND的conda环境 (本次diamond版本号为v2.2.9)
+conda activate hyddb 
+# 2.提前下载好GreeningLab_database (本人将2020和2024数据库合并为了greening_markers.faa/.tsv)，并准备好样品metadata (本人分别保存在了1_short_read_MMG/database和metadata文件夹下)
+# 3.进入工作目录
+cd /data/h007/project/1_MAG_desert/analysis/15_Chris_Greening_analysis/1_short_read_MMG
+# 4.建立DIAMOND数据库
+diamond makedb \
+  --in database/greening_markers.faa \
+  --db database/greening_markers
 
+diamond dbinfo --db database/greening_markers.dmnd
+# 5.进行diamond比对(先对一个样本(SOO1)进行试跑)
+# 关键参数：–max-target-seqs 1,–max-hsps 1
+(
+  set -euo pipefail
+
+  meta=metadata/short_read_MMG_metadata.tsv
+  sample=S001
+  out=results/diamond/$sample
+  mkdir -p "$out"
+
+  for mate in 1 2; do
+    fq=$(awk -F '\t' -v id="$sample" -v col="fastq_r${mate}" '
+      NR == 1 {
+        for (i = 1; i <= NF; i++) if ($i == col) field = i
+        next
+      }
+      $1 == id && field {
+        sub(/\r$/, "", $field)
+        print $field
+      }
+    ' "$meta")
+
+    if [[ -z "$fq" || ! -r "$fq" || ! -s "$fq" ]]; then
+      printf '无法读取 %s 的 R%s FASTQ：%s\n' "$sample" "$mate" "$fq" >&2
+      exit 1
+    fi
+
+    printf '正在比对 %s R%s：%s\n' "$sample" "$mate" "$fq"
+    diamond blastx \
+      --db database/greening_markers.dmnd \
+      --query "$fq" \
+      --out "$out/R${mate}.hits.tsv" \
+      --threads 4 \
+      --max-target-seqs 1 \
+      --max-hsps 1 \
+      --id 50 \
+      --outfmt 6 qseqid sseqid pident length qcovhsp evalue bitscore \
+      2> "$out/R${mate}.diamond.log"
+  done
+
+  wc -l "$out"/R{1,2}.hits.tsv
+)
