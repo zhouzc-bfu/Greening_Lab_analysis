@@ -1,0 +1,11 @@
+# 1.下载SingleM v0.13.2 发布包里提取的14个单拷贝核糖体标记基因，保存在database中，得到一下两个文件
+[singlem_0.13.2_ribo14.faa]用于 DIAMOND 建库。
+[singlem_0.13.2_ribo14.tsv]用于将命中 ID 转为标记家族，并查参考蛋白长度。
+
+# 2.构建diamond参考数据库
+diamond makedb \
+  --in database/singlem_0.13.2_ribo14.faa \
+  --db database/singlem_0.13.2_ribo14
+
+diamond dbinfo --db database/singlem_0.13.2_ribo14.dmnd
+
