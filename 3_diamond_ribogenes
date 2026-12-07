@@ -9,7 +9,7 @@ diamond makedb \
 
 diamond dbinfo --db database/singlem_0.13.2_ribo14.dmnd
 
-# 3.进行diamond比对
+# 3.进行diamond比对，脚本如下：
 (
   set -euo pipefail
   src=/data/h007/project/1_MAG_desert/analysis/2_host_remove_bowtie2/host_remove_data/camel
