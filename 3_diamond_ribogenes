@@ -9,3 +9,28 @@ diamond makedb \
 
 diamond dbinfo --db database/singlem_0.13.2_ribo14.dmnd
 
+# 3.进行diamond比对
+(
+  set -euo pipefail
+  src=/data/h007/project/1_MAG_desert/analysis/2_host_remove_bowtie2/host_remove_data/camel
+  out=results/ribosomal/S001
+  mkdir -p "$out"
+
+  for mate in 1 2; do
+    diamond blastx \
+      --db database/singlem_0.13.2_ribo14.dmnd \
+      --query "$src/SRR13390162.nohost.clean_${mate}.fastq.gz" \
+      --out "$out/R${mate}.hits.tsv" \
+      --threads 4 \
+      --max-target-seqs 1 \
+      --max-hsps 1 \
+      --outfmt 6 qseqid sseqid length bitscore \
+      2> "$out/R${mate}.diamond.log"
+
+    awk -F '\t' '$3 >= 40 && $4 >= 40' "$out/R${mate}.hits.tsv" \
+      > "$out/R${mate}.filtered.tsv"
+  done
+
+  wc -l "$out"/R{1,2}.filtered.tsv
+)
+
