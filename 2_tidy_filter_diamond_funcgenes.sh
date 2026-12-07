@@ -1,3 +1,4 @@
+## 本脚本为根据各标记蛋白对比阈值对上一步比对结果进行筛选与丰度计数
 #!/usr/bin/env bash
 set -euo pipefail
 
