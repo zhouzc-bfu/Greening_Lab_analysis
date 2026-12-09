@@ -1,0 +1,3 @@
+## 本流程为利用singlem进行宏基因组微生物丰度分析
+# 安装singlem (v0.21.4)
+conda create -c conda-forge -c bioconda --override-channels --name singlem singlem'>='0.21.4
